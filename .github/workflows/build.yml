@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write # publish releases
 
 jobs:
   windows:
@@ -27,3 +27,11 @@ jobs:
           name: portaup-windows-x64
           path: target/release/portaup.exe
           if-no-files-found: error
+      - name: Publish release
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = (cargo metadata --no-deps --format-version 1 | ConvertFrom-Json).packages[0].version
+          $tag = "v$version-build.${{ github.run_number }}"
+          gh release create $tag target/release/portaup.exe --target $env:GITHUB_SHA --title $tag --generate-notes

@@ -15,7 +15,7 @@ Mantém apps portáteis do Windows atualizados a partir das páginas de release,
 
 ## Uso
 
-1. Baixe o `portaup.exe` da última build em [Actions](../../actions) e execute.
+1. Baixe o `portaup.exe` do [último release](../../releases/latest) e execute.
 2. **Adicionar app**: cole o link do repositório (ex.: `https://github.com/PCSX2/pcsx2`), escolha a pasta e clique em **Adicionar**.
 3. **Instalar / Atualizar** instala o estável; a coluna **Pré-lançamento** instala o pré-lançamento.
 4. **Editar** muda nome, filtro, executável, pasta ou marca como atualizado um app que você já tem.
@@ -35,3 +35,5 @@ cargo build --release
 Builds locais usam o toolchain `stable-x86_64-pc-windows-gnullvm` (ver `rust-toolchain.toml`), que precisa do [llvm-mingw](https://github.com/mstorsjo/llvm-mingw) no `PATH`. Com o Visual Studio Build Tools instalado, use MSVC: `cargo +stable-x86_64-pc-windows-msvc build --release`.
 
 Testes: `cargo test`. Testes de rede contra serviços reais: `cargo test -- --ignored`.
+
+Todo push no `master` compila no GitHub Actions e publica um release novo.

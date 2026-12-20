@@ -15,7 +15,7 @@ Keeps portable Windows apps up to date from their release pages, like [Obtainium
 
 ## Usage
 
-1. Download `portaup.exe` from the latest [Actions](../../actions) build and run it.
+1. Download `portaup.exe` from the latest [release](../../releases/latest) and run it.
 2. **Adicionar app**: paste a repository link (e.g. `https://github.com/PCSX2/pcsx2`), choose the folder, click **Adicionar**.
 3. **Instalar / Atualizar** installs the stable release; the **Pré-lançamento** column installs the pre-release.
 4. **Editar** changes name, filter, executable, folder, or marks an app you already have as up to date.
@@ -37,3 +37,5 @@ cargo build --release
 Local builds use the `stable-x86_64-pc-windows-gnullvm` toolchain (see `rust-toolchain.toml`), which needs [llvm-mingw](https://github.com/mstorsjo/llvm-mingw) in `PATH`. With Visual Studio Build Tools installed, use MSVC instead: `cargo +stable-x86_64-pc-windows-msvc build --release`.
 
 Tests: `cargo test`. Network tests against real services: `cargo test -- --ignored`.
+
+Every push to `master` builds on GitHub Actions and publishes a new release.
