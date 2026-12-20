@@ -6,6 +6,7 @@ use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 
 use crate::source::{Asset, agent};
+use crate::tr;
 
 /// Pasta temporária apagada em qualquer saída.
 struct TempDir(PathBuf);
@@ -17,11 +18,11 @@ impl Drop for TempDir {
 
 /// Retorna o executável do app (relativo a `dir`).
 pub fn install(asset: &Asset, dir: &Path, exe: &str, app_name: &str, progress: &dyn Fn(f32)) -> Result<String, String> {
-    let tmp = TempDir(std::env::temp_dir().join(format!("portaup-{}-{}", std::process::id(), app_name)));
+    let tmp = TempDir(std::env::temp_dir().join(format!("PortableUpdater-{}-{}", std::process::id(), app_name)));
     let _ = fs::remove_dir_all(&tmp.0);
     fs::create_dir_all(&tmp.0).map_err(|e| e.to_string())?;
     // O nome vem do servidor: só o último componente, nunca um caminho.
-    let name = Path::new(&asset.name).file_name().ok_or("nome de arquivo inválido")?;
+    let name = Path::new(&asset.name).file_name().ok_or(tr("invalid file name", "nombre de archivo inválido", "nome de arquivo inválido"))?;
     let file = tmp.0.join(name);
     download(&asset.url, &file, progress)?;
     install_file(&file, &tmp.0.join("pacote"), dir, exe, app_name)
@@ -56,10 +57,10 @@ fn install_file(file: &Path, staging: &Path, dir: &Path, exe: &str, app_name: &s
     if lower.ends_with(".zip") {
         let zip = File::open(file).map_err(|e| e.to_string())?;
         // `extract` recusa entradas com "../" ou caminho absoluto.
-        zip::ZipArchive::new(zip).and_then(|mut z| z.extract(staging)).map_err(|e| format!("zip inválido: {e}"))?;
+        zip::ZipArchive::new(zip).and_then(|mut z| z.extract(staging)).map_err(|e| format!("{}: {e}", tr("invalid zip", "zip inválido", "zip inválido")))?;
     } else if lower.ends_with(".7z") {
         // Também recusa entradas com "../" ou caminho absoluto.
-        sevenz_rust2::decompress_file(file, staging).map_err(|e| format!("7z inválido: {e}"))?;
+        sevenz_rust2::decompress_file(file, staging).map_err(|e| format!("{}: {e}", tr("invalid 7z", "7z inválido", "7z inválido")))?;
     } else if lower.ends_with(".exe") {
         fs::create_dir_all(staging).map_err(|e| e.to_string())?;
         // Exe solto: mantém o nome já usado, mesmo que o arquivo novo traga a versão no nome.
@@ -69,7 +70,7 @@ fn install_file(file: &Path, staging: &Path, dir: &Path, exe: &str, app_name: &s
         };
         fs::copy(file, staging.join(name)).map_err(|e| e.to_string())?;
     } else {
-        return Err("formato não suportado (só .zip, .7z e .exe); ajuste o filtro".into());
+        return Err(tr("unsupported format (only .zip, .7z and .exe); adjust the filter", "formato no soportado (solo .zip, .7z y .exe); ajusta el filtro", "formato não suportado (só .zip, .7z e .exe); ajuste o filtro").into());
     }
     if !lower.ends_with(".exe") {
         // Pacotes "app-1.2/..." com uma pasta só: instala o conteúdo dela.
@@ -84,14 +85,14 @@ fn install_file(file: &Path, staging: &Path, dir: &Path, exe: &str, app_name: &s
     let mut files = Vec::new();
     walk(&root, &root, &mut files).map_err(|e| e.to_string())?;
     if files.is_empty() {
-        return Err("pacote vazio".into());
+        return Err(tr("empty package", "paquete vacío", "pacote vazio").into());
     }
 
     // Confere tudo antes de copiar: com o app aberto, não deixa a instalação pela metade.
     for rel in &files {
         let dest = dir.join(rel);
         if dest.is_file() && OpenOptions::new().write(true).open(&dest).is_err() {
-            return Err(format!("{} está em uso: feche o app e tente de novo", rel.display()));
+            return Err(format!("{} {}", rel.display(), tr("is in use: close the app and try again", "está en uso: cierra la app e inténtalo de nuevo", "está em uso: feche o app e tente de novo")));
         }
     }
     for rel in &files {
@@ -208,7 +209,7 @@ mod tests {
         let err = install_file(&pkg, &t.0.join("stage"), &app, "", "ping").unwrap_err();
         let _ = child.kill();
         let _ = child.wait();
-        assert!(err.contains("em uso"), "{err}");
+        assert!(err.contains("in use"), "{err}");
         assert!(!app.join("a.txt").exists(), "não pode instalar pela metade");
     }
 

@@ -3,6 +3,8 @@
 use std::time::Duration;
 
 use regex::Regex;
+
+use crate::tr;
 use serde::Deserialize;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -37,7 +39,7 @@ impl Repo {
     pub fn parse(url: &str) -> Result<Self, String> {
         let url = url.trim().trim_end_matches('/');
         let rest = url.split_once("://").map_or(url, |(_, r)| r);
-        let (host, path) = rest.split_once('/').ok_or("use o link do repositório: https://host/dono/repo")?;
+        let (host, path) = rest.split_once('/').ok_or(tr("use the repository link: https://host/owner/repo", "usa el enlace del repositorio: https://host/dueño/repo", "use o link do repositório: https://host/dono/repo"))?;
         let host = host.to_lowercase();
         // GitLab separa as páginas internas com "/-/"; nos outros só dono/repo importa.
         let parts: Vec<&str> = path.split("/-/").next().unwrap_or("").split('/').filter(|p| !p.is_empty()).collect();
@@ -50,7 +52,7 @@ impl Repo {
         };
         let parts = if kind == Kind::GitLab { &parts[..] } else { &parts[..parts.len().min(2)] };
         if parts.len() < 2 {
-            return Err("use o link do repositório: https://host/dono/repo".into());
+            return Err(tr("use the repository link: https://host/owner/repo", "usa el enlace del repositorio: https://host/dueño/repo", "use o link do repositório: https://host/dono/repo").into());
         }
         let path = parts.join("/").trim_end_matches(".git").to_string();
         Ok(Self { kind, host, path })
@@ -105,16 +107,16 @@ impl Repo {
             req.call()
                 .map_err(|e| match e {
                     ureq::Error::StatusCode(403 | 429) if self.kind == Kind::GitHub => {
-                        "limite da API do GitHub atingido; coloque um token nas configurações".to_string()
+                        tr("GitHub API limit reached; add a token in Settings", "límite de la API de GitHub alcanzado; pon un token en Configuración", "limite da API do GitHub atingido; coloque um token nas configurações").to_string()
                     }
-                    ureq::Error::StatusCode(404) => "repositório não encontrado ou privado".into(),
+                    ureq::Error::StatusCode(404) => tr("repository not found or private", "repositorio no encontrado o privado", "repositório não encontrado ou privado").into(),
                     e => e.to_string(),
                 })?
                 .body_mut()
                 .read_json()
-                .map_err(|e| format!("resposta inesperada: {e}"))
+                .map_err(|e| format!("{}: {e}", tr("unexpected response", "respuesta inesperada", "resposta inesperada")))
         };
-        let mut rels: Vec<Rel> = serde_json::from_value(get(&url)?).map_err(|e| format!("resposta inesperada: {e}"))?;
+        let mut rels: Vec<Rel> = serde_json::from_value(get(&url)?).map_err(|e| format!("{}: {e}", tr("unexpected response", "respuesta inesperada", "resposta inesperada")))?;
         // Repositórios com muitos nightlies (PCSX2) empurram o último estável para fora da lista.
         // Só nesse caso gasta outra consulta: sem token o GitHub permite 60 por hora.
         if self.kind == Kind::GitHub
@@ -151,11 +153,11 @@ impl Repo {
     pub fn latest(&self, filter: &str, prerelease: bool, token: &str) -> Result<Latest, String> {
         let filter = match filter.trim() {
             "" => None,
-            f => Some(Regex::new(&format!("(?i){f}")).map_err(|e| format!("filtro inválido: {e}"))?),
+            f => Some(Regex::new(&format!("(?i){f}")).map_err(|e| format!("{}: {e}", tr("invalid filter", "filtro inválido", "filtro inválido")))?),
         };
         let releases = self.releases(token)?;
         if releases.is_empty() {
-            return Err("o repositório não tem releases".into());
+            return Err(tr("the repository has no releases", "el repositorio no tiene releases", "o repositório não tem releases").into());
         }
         let mut out = Latest::default();
         for r in releases {
@@ -170,7 +172,7 @@ impl Repo {
             }
         }
         if out.stable.is_none() && out.pre.is_none() {
-            return Err("nenhum release tem .zip, .7z ou .exe para Windows; ajuste o filtro".into());
+            return Err(tr("no release has a .zip, .7z or .exe for Windows; adjust the filter", "ningún release tiene .zip, .7z o .exe para Windows; ajusta el filtro", "nenhum release tem .zip, .7z ou .exe para Windows; ajuste o filtro").into());
         }
         Ok(out)
     }
@@ -190,7 +192,7 @@ fn version(r: &Release) -> String {
 
 pub fn agent() -> ureq::Agent {
     ureq::Agent::config_builder()
-        .user_agent("portaup")
+        .user_agent("PortableUpdater")
         .timeout_per_read(Some(Duration::from_secs(30)))
         // O padrão do ureq é rustls (pânico, não está compilado) com a lista de certificados embutida,
         // que recusa servidores como git.eden-emu.dev. Usa o TLS e os certificados do próprio Windows.

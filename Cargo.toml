@@ -1,7 +1,11 @@
 [package]
-name = "portaup"
-version = "0.1.0"
+name = "portable-updater"
+version = "0.2.0"
 edition = "2024"
+
+[[bin]]
+name = "PortableUpdater"
+path = "src/main.rs"
 
 [dependencies]
 eframe = { version = "0.38", default-features = false, features = ["glow", "default_fonts", "clipboard"] }

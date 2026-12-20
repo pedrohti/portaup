@@ -1,11 +1,11 @@
-# PortaUp
+# PortableUpdater
 
 [Português](README.pt-BR.md)
 
-Keeps portable Windows apps up to date from their release pages, like [Obtainium](https://obtainium.imranr.dev/) does for Android. Add a repository link; PortaUp checks for new releases, downloads the Windows build and updates the app folder in place.
+Keeps portable Windows apps up to date from their release pages, like [Obtainium](https://obtainium.imranr.dev/) does for Android. Add a repository link; PortableUpdater checks for new releases, downloads the Windows build and updates the app folder in place.
 
 <p align="center">
-  <img src="docs/screenshot.png" alt="PortaUp window" width="820">
+  <img src="docs/screenshot.png" alt="PortableUpdater window" width="820">
 </p>
 
 ## Features
@@ -19,18 +19,18 @@ Keeps portable Windows apps up to date from their release pages, like [Obtainium
 
 ## Usage
 
-1. Download `portaup.exe` from the latest [release](../../releases/latest) and run it.
-2. **Adicionar app**: paste a repository link (e.g. `https://github.com/PCSX2/pcsx2`), choose the folder, click **Adicionar**.
-3. **Instalar / Atualizar** installs the stable release; the **Pré-lançamento** column installs the pre-release.
-4. **Editar** changes name, filter, executable, folder, or marks an app you already have as up to date.
+1. Download `PortableUpdater.exe` from the latest [release](../../releases/latest) and run it.
+2. **Add app**: paste a repository link (e.g. `https://github.com/PCSX2/pcsx2`), choose the folder, click **Add**.
+3. **Install / Update** installs the stable release; the **Pre-release** column installs the pre-release.
+4. **Edit** changes name, filter, executable, folder, or marks an app you already have as up to date.
 
-The interface is in Portuguese.
+Interface in English (default), Spanish or Portuguese (Brazil): **Settings → Language / Idioma**.
 
 ### GitHub rate limit
 
-Without a token GitHub allows 60 requests per hour. Create a [fine-grained token](https://github.com/settings/personal-access-tokens/new) with **Public repositories (read-only)** and no permissions, then paste it in **Configurações → Token do GitHub** (5000 requests per hour).
+Without a token GitHub allows 60 requests per hour. Create a [fine-grained token](https://github.com/settings/personal-access-tokens/new) with **Public repositories (read-only)** and no permissions, then paste it in **Settings → GitHub token** (5000 requests per hour).
 
-The app list and token are stored in `%APPDATA%\portaup\config.json`.
+The app list and token are stored in `%APPDATA%\PortableUpdater\config.json`.
 
 ## Building
 
