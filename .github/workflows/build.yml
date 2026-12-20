@@ -1,0 +1,29 @@
+name: Build
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    env:
+      # The runner has the MSVC linker, so skip the gnullvm toolchain pinned for local builds.
+      RUSTUP_TOOLCHAIN: stable-x86_64-pc-windows-msvc
+      # Static CRT: the .exe runs without the Visual C++ Redistributable.
+      RUSTFLAGS: -Ctarget-feature=+crt-static
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install $env:RUSTUP_TOOLCHAIN --profile minimal
+      - run: cargo test --release --locked
+      - run: cargo build --release --locked
+      - uses: actions/upload-artifact@v7
+        with:
+          name: portaup-windows-x64
+          path: target/release/portaup.exe
+          if-no-files-found: error

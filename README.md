@@ -1,0 +1,39 @@
+# PortaUp
+
+[Português](README.pt-BR.md)
+
+Keeps portable Windows apps up to date from their release pages, like [Obtainium](https://obtainium.imranr.dev/) does for Android. Add a repository link; PortaUp checks for new releases, downloads the Windows build and updates the app folder in place.
+
+## Features
+
+- Sources: **GitHub**, **GitLab** and **Gitea/Forgejo** (any other host, e.g. Codeberg, git.eden-emu.dev, git.ryujinx.app).
+- Picks the Windows asset automatically (`.zip`, `.7z` or `.exe`; prefers x64, skips Linux/macOS/ARM, installers and debug symbols). A regex filter overrides the choice.
+- Shows the **stable** release and, when newer, the **pre-release** side by side. A pre-release installs into a separate sibling folder, e.g. `PCSX2 (pre-release v2.9.243)`, so the stable install is untouched.
+- Updates in place: user files (saves, configs) stay; a running app is detected and nothing is overwritten.
+- Saved install folders: new apps go to `<folder>\<name>`, or pick a one-off custom folder.
+- Single `.exe`, no installer, no runtime.
+
+## Usage
+
+1. Download `portaup.exe` from the latest [Actions](../../actions) build and run it.
+2. **Adicionar app**: paste a repository link (e.g. `https://github.com/PCSX2/pcsx2`), choose the folder, click **Adicionar**.
+3. **Instalar / Atualizar** installs the stable release; the **Pré-lançamento** column installs the pre-release.
+4. **Editar** changes name, filter, executable, folder, or marks an app you already have as up to date.
+
+The interface is in Portuguese.
+
+### GitHub rate limit
+
+Without a token GitHub allows 60 requests per hour. Create a [fine-grained token](https://github.com/settings/personal-access-tokens/new) with **Public repositories (read-only)** and no permissions, then paste it in **Configurações → Token do GitHub** (5000 requests per hour).
+
+The app list and token are stored in `%APPDATA%\portaup\config.json`.
+
+## Building
+
+```powershell
+cargo build --release
+```
+
+Local builds use the `stable-x86_64-pc-windows-gnullvm` toolchain (see `rust-toolchain.toml`), which needs [llvm-mingw](https://github.com/mstorsjo/llvm-mingw) in `PATH`. With Visual Studio Build Tools installed, use MSVC instead: `cargo +stable-x86_64-pc-windows-msvc build --release`.
+
+Tests: `cargo test`. Network tests against real services: `cargo test -- --ignored`.
