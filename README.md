@@ -4,6 +4,10 @@
 
 Keeps portable Windows apps up to date from their release pages, like [Obtainium](https://obtainium.imranr.dev/) does for Android. Add a repository link; PortaUp checks for new releases, downloads the Windows build and updates the app folder in place.
 
+<p align="center">
+  <img src="docs/screenshot.png" alt="PortaUp window" width="820">
+</p>
+
 ## Features
 
 - Sources: **GitHub**, **GitLab** and **Gitea/Forgejo** (any other host, e.g. Codeberg, git.eden-emu.dev, git.ryujinx.app).
