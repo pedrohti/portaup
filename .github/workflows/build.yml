@@ -19,6 +19,8 @@ jobs:
       RUSTFLAGS: -Ctarget-feature=+crt-static
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # history and tags for the release notes
       - run: rustup toolchain install $env:RUSTUP_TOOLCHAIN --profile minimal
       - run: cargo test --release --locked
       - run: cargo build --release --locked
@@ -34,4 +36,8 @@ jobs:
         run: |
           $version = (cargo metadata --no-deps --format-version 1 | ConvertFrom-Json).packages[0].version
           $tag = "v$version-build.${{ github.run_number }}"
-          gh release create $tag target/release/portaup.exe --target $env:GITHUB_SHA --title $tag --generate-notes
+          # Notes: commits since the previous release (all commits on the first one).
+          $prev = gh release view --json tagName -q .tagName 2>$null
+          $range = if ($prev) { "$prev..HEAD" } else { "HEAD" }
+          git log $range --no-merges --pretty="- %s" | Set-Content notes.md
+          gh release create $tag target/release/portaup.exe --target $env:GITHUB_SHA --title $tag --notes-file notes.md
