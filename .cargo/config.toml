@@ -1,0 +1,3 @@
+# Embute a libunwind: o .exe roda sem DLLs extras.
+[target.x86_64-pc-windows-gnullvm]
+rustflags = ["-Ctarget-feature=+crt-static"]

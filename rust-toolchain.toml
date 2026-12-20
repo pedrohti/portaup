@@ -1,0 +1,3 @@
+# O VS desta máquina não tem o linker C++ (link.exe). Este toolchain usa o llvm-mingw que já está no PATH.
+[toolchain]
+channel = "stable-x86_64-pc-windows-gnullvm"
