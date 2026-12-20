@@ -1,11 +1,13 @@
-# PortableUpdater
+# Obtainer
 
 [Português](README.pt-BR.md)
 
-Keeps portable Windows apps up to date from their release pages, like [Obtainium](https://obtainium.imranr.dev/) does for Android. Add a repository link; PortableUpdater checks for new releases, downloads the Windows build and updates the app folder in place.
+Keeps portable Windows apps up to date from their release pages, like [Obtainium](https://obtainium.imranr.dev/) does for Android. Add a repository link; Obtainer checks for new releases, downloads the Windows build and updates the app folder in place.
+
+> Inspired by [Obtainium](https://github.com/ImranR98/Obtainium). Obtainer is an independent project with no relation to the original Obtainium project or its authors.
 
 <p align="center">
-  <img src="docs/screenshot.png" alt="PortableUpdater window" width="820">
+  <img src="docs/screenshot.png" alt="Obtainer window" width="820">
 </p>
 
 ## Features
@@ -19,7 +21,7 @@ Keeps portable Windows apps up to date from their release pages, like [Obtainium
 
 ## Usage
 
-1. Download `PortableUpdater.exe` from the latest [release](../../releases/latest) and run it.
+1. Download `Obtainer.exe` from the latest [release](../../releases/latest) and run it.
 2. **Add app**: paste a repository link (e.g. `https://github.com/PCSX2/pcsx2`), choose the folder, click **Add**.
 3. **Install / Update** installs the stable release; the **Pre-release** column installs the pre-release.
 4. **Edit** changes name, filter, executable, folder, or marks an app you already have as up to date.
@@ -30,7 +32,7 @@ Interface in English (default), Spanish or Portuguese (Brazil): **Settings → L
 
 Without a token GitHub allows 60 requests per hour. Create a [fine-grained token](https://github.com/settings/personal-access-tokens/new) with **Public repositories (read-only)** and no permissions, then paste it in **Settings → GitHub token** (5000 requests per hour).
 
-The app list and token are stored in `%APPDATA%\PortableUpdater\config.json`.
+The app list and token are stored in `%APPDATA%\Obtainer\config.json`.
 
 ## Building
 

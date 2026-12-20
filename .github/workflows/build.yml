@@ -26,8 +26,8 @@ jobs:
       - run: cargo build --release --locked
       - uses: actions/upload-artifact@v7
         with:
-          name: PortableUpdater-windows-x64
-          path: target/release/PortableUpdater.exe
+          name: Obtainer-windows-x64
+          path: target/release/Obtainer.exe
           if-no-files-found: error
       - name: Publish release
         if: github.event_name == 'push'
@@ -40,4 +40,4 @@ jobs:
           $prev = gh release view --json tagName -q .tagName 2>$null
           $range = if ($prev) { "$prev..HEAD" } else { "HEAD" }
           git log $range --no-merges --pretty="- %s" | Set-Content notes.md
-          gh release create $tag target/release/PortableUpdater.exe --target $env:GITHUB_SHA --title $tag --notes-file notes.md
+          gh release create $tag target/release/Obtainer.exe --target $env:GITHUB_SHA --title $tag --notes-file notes.md

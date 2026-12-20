@@ -1,11 +1,13 @@
-# PortableUpdater
+# Obtainer
 
 [English](README.md)
 
-Mantém apps portáteis do Windows atualizados a partir das páginas de release, como o [Obtainium](https://obtainium.imranr.dev/) faz no Android. Cole o link do repositório; o PortableUpdater procura releases novos, baixa a versão para Windows e atualiza a pasta do app.
+Mantém apps portáteis do Windows atualizados a partir das páginas de release, como o [Obtainium](https://obtainium.imranr.dev/) faz no Android. Cole o link do repositório; o Obtainer procura releases novos, baixa a versão para Windows e atualiza a pasta do app.
+
+> Inspirado no [Obtainium](https://github.com/ImranR98/Obtainium). O Obtainer é um projeto independente, sem relação com o projeto original do Obtainium nem com seus autores.
 
 <p align="center">
-  <img src="docs/screenshot.png" alt="Janela do PortableUpdater" width="820">
+  <img src="docs/screenshot.png" alt="Janela do Obtainer" width="820">
 </p>
 
 ## Recursos
@@ -19,7 +21,7 @@ Mantém apps portáteis do Windows atualizados a partir das páginas de release,
 
 ## Uso
 
-1. Baixe o `PortableUpdater.exe` do [último release](../../releases/latest) e execute.
+1. Baixe o `Obtainer.exe` do [último release](../../releases/latest) e execute.
 2. **Adicionar app**: cole o link do repositório (ex.: `https://github.com/PCSX2/pcsx2`), escolha a pasta e clique em **Adicionar**.
 3. **Instalar / Atualizar** instala o estável; a coluna **Pré-lançamento** instala o pré-lançamento.
 4. **Editar** muda nome, filtro, executável, pasta ou marca como atualizado um app que você já tem.
@@ -30,7 +32,7 @@ Interface em inglês (padrão), espanhol ou português (Brasil): **Settings → 
 
 Sem token o GitHub permite 60 consultas por hora. Crie um [token fine-grained](https://github.com/settings/personal-access-tokens/new) com **Public repositories (read-only)** e nenhuma permissão, e cole em **Configurações → Token do GitHub** (5000 consultas por hora).
 
-A lista de apps e o token ficam em `%APPDATA%\PortableUpdater\config.json`.
+A lista de apps e o token ficam em `%APPDATA%\Obtainer\config.json`.
 
 ## Compilar
 

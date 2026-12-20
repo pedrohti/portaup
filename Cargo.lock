@@ -1738,6 +1738,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "obtainer"
+version = "0.3.0"
+dependencies = [
+ "eframe",
+ "regex",
+ "rfd",
+ "serde",
+ "serde_json",
+ "sevenz-rust2",
+ "ureq",
+ "zip",
+]
+
+[[package]]
 name = "once_cell"
 version = "1.21.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1925,20 +1939,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "50596ddc09eb5ad5f75cacd40209568e66df71baf86e1499a0e99c4cff12a5a6"
 dependencies = [
  "arrayvec",
-]
-
-[[package]]
-name = "portable-updater"
-version = "0.2.0"
-dependencies = [
- "eframe",
- "regex",
- "rfd",
- "serde",
- "serde_json",
- "sevenz-rust2",
- "ureq",
- "zip",
 ]
 
 [[package]]

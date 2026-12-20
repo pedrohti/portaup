@@ -18,7 +18,7 @@ impl Drop for TempDir {
 
 /// Retorna o executável do app (relativo a `dir`).
 pub fn install(asset: &Asset, dir: &Path, exe: &str, app_name: &str, progress: &dyn Fn(f32)) -> Result<String, String> {
-    let tmp = TempDir(std::env::temp_dir().join(format!("PortableUpdater-{}-{}", std::process::id(), app_name)));
+    let tmp = TempDir(std::env::temp_dir().join(format!("Obtainer-{}-{}", std::process::id(), app_name)));
     let _ = fs::remove_dir_all(&tmp.0);
     fs::create_dir_all(&tmp.0).map_err(|e| e.to_string())?;
     // O nome vem do servidor: só o último componente, nunca um caminho.

@@ -88,11 +88,13 @@ impl Default for Config {
 
 fn config_path() -> PathBuf {
     let appdata = std::env::var_os("APPDATA").map(PathBuf::from).unwrap_or_default();
-    let dir = appdata.join("PortableUpdater");
-    // O app se chamava PortaUp: leva a lista antiga para o nome novo.
-    let old = appdata.join("portaup");
-    if !dir.exists() && old.is_dir() {
-        let _ = std::fs::rename(&old, &dir);
+    let dir = appdata.join("Obtainer");
+    // Nomes anteriores do app: leva a lista antiga para o nome novo.
+    for old in ["PortableUpdater", "portaup"] {
+        let old = appdata.join(old);
+        if !dir.exists() && old.is_dir() {
+            let _ = std::fs::rename(&old, &dir);
+        }
     }
     dir.join("config.json")
 }
@@ -312,7 +314,7 @@ impl Ui {
 
     fn toolbar(&mut self, ui: &mut egui::Ui, actions: &mut Vec<Action>) {
         ui.horizontal(|ui| {
-            ui.heading("PortableUpdater");
+            ui.heading("Obtainer");
             ui.add_space(12.0);
             if ui.button(tr("Check all", "Comprobar todo", "Verificar tudo")).clicked() {
                 actions.extend((0..self.cfg.apps.len()).map(Action::Check));
@@ -588,7 +590,7 @@ fn main() -> eframe::Result {
         viewport: egui::ViewportBuilder::default().with_inner_size([1224.0, 600.0]),
         ..Default::default()
     };
-    eframe::run_native("PortableUpdater", options, Box::new(|cc| Ok(Box::new(Ui::new(cc.egui_ctx.clone())))))
+    eframe::run_native("Obtainer", options, Box::new(|cc| Ok(Box::new(Ui::new(cc.egui_ctx.clone())))))
 }
 
 #[cfg(test)]

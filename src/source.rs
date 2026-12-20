@@ -192,7 +192,7 @@ fn version(r: &Release) -> String {
 
 pub fn agent() -> ureq::Agent {
     ureq::Agent::config_builder()
-        .user_agent("PortableUpdater")
+        .user_agent("Obtainer")
         .timeout_per_read(Some(Duration::from_secs(30)))
         // O padrão do ureq é rustls (pânico, não está compilado) com a lista de certificados embutida,
         // que recusa servidores como git.eden-emu.dev. Usa o TLS e os certificados do próprio Windows.
