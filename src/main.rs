@@ -488,6 +488,10 @@ impl Ui {
             if ui.add_enabled(app.dir.is_dir(), egui::Button::new(tr("Folder", "Carpeta", "Pasta"))).clicked() {
                 let _ = std::process::Command::new("explorer").arg(&app.dir).spawn();
             }
+            if ui.button("Repo").on_hover_text(&app.url).clicked() {
+                let url = if app.url.contains("://") { app.url.clone() } else { format!("https://{}", app.url) };
+                let _ = std::process::Command::new("explorer").arg(url).spawn();
+            }
             // Padrão do egui fecha o menu em qualquer clique dentro dele, inclusive nos campos.
             let close = egui::containers::menu::MenuConfig::new().close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside);
             egui::containers::menu::MenuButton::new(tr("Edit", "Editar", "Editar")).config(close).ui(ui, |ui| {
