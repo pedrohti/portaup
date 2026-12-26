@@ -7,37 +7,60 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write # publish releases
+  contents: read
 
 jobs:
   windows:
     runs-on: windows-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     env:
       # The runner has the MSVC linker, so skip the gnullvm toolchain pinned for local builds.
       RUSTUP_TOOLCHAIN: stable-x86_64-pc-windows-msvc
       # Static CRT: the .exe runs without the Visual C++ Redistributable.
       RUSTFLAGS: -Ctarget-feature=+crt-static
     steps:
-      - uses: actions/checkout@v7
+      # Actions are pinned by commit: a moved tag cannot change what runs here.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0 # history and tags for the release notes
+          persist-credentials: false
       - run: rustup toolchain install $env:RUSTUP_TOOLCHAIN --profile minimal
       - run: cargo test --release --locked
       - run: cargo build --release --locked
-      - uses: actions/upload-artifact@v7
+      - id: version
+        run: |
+          $version = (cargo metadata --no-deps --format-version 1 | ConvertFrom-Json).packages[0].version
+          "version=$version" >> $env:GITHUB_OUTPUT
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Obtainer-windows-x64
           path: target/release/Obtainer.exe
           if-no-files-found: error
+
+  # Separate job: the only one that can write, and it does not run project or dependency code.
+  release:
+    if: github.event_name == 'push'
+    needs: windows
+    runs-on: windows-latest
+    permissions:
+      contents: write # publish releases
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # history and tags for the release notes
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: Obtainer-windows-x64
+          path: dist
       - name: Publish release
-        if: github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.windows.outputs.version }}
         run: |
-          $version = (cargo metadata --no-deps --format-version 1 | ConvertFrom-Json).packages[0].version
-          $tag = "v$version-build.${{ github.run_number }}"
+          $tag = "v$env:VERSION-build.${{ github.run_number }}"
           # Notes: commits since the previous release (all commits on the first one).
           $prev = gh release view --json tagName -q .tagName 2>$null
           $range = if ($prev) { "$prev..HEAD" } else { "HEAD" }
           git log $range --no-merges --pretty="- %s" | Set-Content notes.md
-          gh release create $tag target/release/Obtainer.exe --target $env:GITHUB_SHA --title $tag --notes-file notes.md
+          gh release create $tag dist/Obtainer.exe --target $env:GITHUB_SHA --title $tag --notes-file notes.md

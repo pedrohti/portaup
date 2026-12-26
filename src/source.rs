@@ -11,6 +11,8 @@ use serde::Deserialize;
 pub struct Asset {
     pub name: String,
     pub url: String,
+    /// "sha256:<hex>" informado pelo GitHub; GitLab, Gitea e releases antigos não têm.
+    pub digest: Option<String>,
 }
 
 struct Release {
@@ -86,6 +88,7 @@ impl Repo {
         struct GhAsset {
             name: String,
             browser_download_url: String,
+            digest: Option<String>,
         }
         #[derive(Deserialize)]
         struct GlLink {
@@ -135,10 +138,10 @@ impl Repo {
                 published: r.published_at.unwrap_or_default(),
                 prerelease: r.prerelease || r.upcoming_release,
                 assets: match r.assets {
-                    Assets::List(a) => a.into_iter().map(|a| Asset { name: a.name, url: a.browser_download_url }).collect(),
+                    Assets::List(a) => a.into_iter().map(|a| Asset { name: a.name, url: a.browser_download_url, digest: a.digest }).collect(),
                     Assets::GitLab { links } => links
                         .into_iter()
-                        .map(|l| Asset { name: l.name, url: l.direct_asset_url.unwrap_or(l.url) })
+                        .map(|l| Asset { name: l.name, url: l.direct_asset_url.unwrap_or(l.url), digest: None })
                         .collect(),
                 },
             })
@@ -193,6 +196,8 @@ fn version(r: &Release) -> String {
 pub fn agent() -> ureq::Agent {
     ureq::Agent::config_builder()
         .user_agent("Obtainer")
+        // Links de download vêm da API e podem apontar para http://; vale também para redirecionamentos.
+        .https_only(true)
         .timeout_per_read(Some(Duration::from_secs(30)))
         // O padrão do ureq é rustls (pânico, não está compilado) com a lista de certificados embutida,
         // que recusa servidores como git.eden-emu.dev. Usa o TLS e os certificados do próprio Windows.
@@ -245,7 +250,13 @@ mod tests {
     use super::*;
 
     fn assets(names: &[&str]) -> Vec<Asset> {
-        names.iter().map(|n| Asset { name: n.to_string(), url: String::new() }).collect()
+        names.iter().map(|n| Asset { name: n.to_string(), url: String::new(), digest: None }).collect()
+    }
+
+    #[test]
+    fn recusa_http() {
+        let e = agent().get("http://127.0.0.1:9/app.zip").call().unwrap_err();
+        assert!(matches!(e, ureq::Error::RequireHttpsOnly(_)), "{e:?}");
     }
 
     fn pick(names: &[&str]) -> Option<String> {

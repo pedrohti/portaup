@@ -5,6 +5,8 @@ use std::fs::{self, File, OpenOptions};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 
+use sha2::{Digest, Sha256};
+
 use crate::source::{Asset, agent};
 use crate::tr;
 
@@ -24,21 +26,42 @@ pub fn install(asset: &Asset, dir: &Path, exe: &str, app_name: &str, progress: &
     // O nome vem do servidor: só o último componente, nunca um caminho.
     let name = Path::new(&asset.name).file_name().ok_or(tr("invalid file name", "nombre de archivo inválido", "nome de arquivo inválido"))?;
     let file = tmp.0.join(name);
-    download(&asset.url, &file, progress)?;
+    let hash = download(&asset.url, &file, progress)?;
+    check_digest(asset.digest.as_deref(), &hash)?;
     install_file(&file, &tmp.0.join("pacote"), dir, exe, app_name)
 }
 
-fn download(url: &str, to: &Path, progress: &dyn Fn(f32)) -> Result<(), String> {
+/// Sem digest sha256 no release não há com o que comparar: segue só com a proteção do HTTPS.
+fn check_digest(expected: Option<&str>, hash: &str) -> Result<(), String> {
+    match expected.and_then(|d| d.strip_prefix("sha256:")) {
+        Some(e) if !e.eq_ignore_ascii_case(hash) => Err(tr(
+            "the downloaded file does not match the release's SHA-256; nothing was installed",
+            "el archivo descargado no coincide con el SHA-256 del release; no se instaló nada",
+            "o arquivo baixado não confere com o SHA-256 do release; nada foi instalado",
+        )
+        .into()),
+        _ => Ok(()),
+    }
+}
+
+fn hex(bytes: &[u8]) -> String {
+    bytes.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+/// Retorna o SHA-256 (hex) do arquivo baixado.
+fn download(url: &str, to: &Path, progress: &dyn Fn(f32)) -> Result<String, String> {
     let resp = agent().get(url).call().map_err(|e| format!("download: {e}"))?;
     let total: Option<u64> = resp.headers().get("content-length").and_then(|v| v.to_str().ok()?.parse().ok());
     let mut body = resp.into_body().into_reader();
     let mut out = File::create(to).map_err(|e| e.to_string())?;
     let (mut buf, mut done, mut last) = (vec![0; 1 << 16], 0u64, -1i32);
+    let mut sha = Sha256::new();
     loop {
         let n = body.read(&mut buf).map_err(|e| format!("download: {e}"))?;
         if n == 0 {
-            return Ok(());
+            return Ok(hex(&sha.finalize()));
         }
+        sha.update(&buf[..n]);
         out.write_all(&buf[..n]).map_err(|e| e.to_string())?;
         done += n as u64;
         if let Some(t) = total.filter(|t| *t > 0) {
@@ -159,6 +182,16 @@ mod tests {
     }
 
     #[test]
+    fn confere_sha256() {
+        let abc = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
+        let hash = hex(&Sha256::digest(b"abc"));
+        assert_eq!(hash, abc);
+        assert!(check_digest(Some(&format!("sha256:{abc}")), &hash).is_ok());
+        assert!(check_digest(Some(&format!("sha256:{}", "0".repeat(64))), &hash).is_err());
+        assert!(check_digest(None, &hash).is_ok());
+    }
+
+    #[test]
     fn atualiza_zip_preservando_dados() {
         let t = tmp("zip");
         let (app, pkg) = (t.0.join("app"), t.0.join("pkg.zip"));
@@ -220,6 +253,10 @@ mod tests {
         let t = tmp("net");
         let repo = crate::source::Repo::parse("https://github.com/sharkdp/fd").unwrap();
         let (_, asset) = repo.latest("", false, "").unwrap().stable.unwrap();
+        assert!(asset.digest.as_ref().is_some_and(|d| d.starts_with("sha256:")), "{asset:?}");
+        let adulterado = Asset { digest: Some(format!("sha256:{}", "0".repeat(64))), ..asset.clone() };
+        assert!(install(&adulterado, &t.0.join("ruim"), "", "fd", &|_| {}).is_err());
+        assert!(!t.0.join("ruim").exists(), "não pode instalar com hash errado");
         let exe = install(&asset, &t.0.join("fd"), "", "fd", &|_| {}).unwrap();
         assert_eq!(exe, "fd.exe");
         let out = std::process::Command::new(t.0.join("fd").join(&exe)).arg("--version").output().unwrap();
